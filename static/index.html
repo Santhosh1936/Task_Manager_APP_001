@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Task Manager</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <section id="auth-view" class="auth-view">
+      <div class="hero-panel">
+        <p class="eyebrow">Railway-ready assignment build</p>
+        <h1>Team Task Manager</h1>
+        <p class="hero-copy">
+          Create projects, add teammates, assign tasks, and track overdue work with admin/member access rules.
+        </p>
+        <div class="hero-metrics">
+          <article>
+            <strong>FastAPI</strong>
+            <span>REST APIs + auth</span>
+          </article>
+          <article>
+            <strong>SQL</strong>
+            <span>SQLite or Railway Postgres</span>
+          </article>
+          <article>
+            <strong>Vanilla UI</strong>
+            <span>No frontend build step</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="tabs">
+          <button id="login-tab" class="tab active">Login</button>
+          <button id="signup-tab" class="tab">Sign Up</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label>Email
+            <input type="email" name="email" placeholder="you@example.com" required />
+          </label>
+          <label>Password
+            <input type="password" name="password" placeholder="Minimum 6 characters" required />
+          </label>
+          <button type="submit" class="primary-btn">Login</button>
+        </form>
+
+        <form id="signup-form" class="auth-form hidden">
+          <label>Full Name
+            <input type="text" name="name" placeholder="Your name" required />
+          </label>
+          <label>Email
+            <input type="email" name="email" placeholder="you@example.com" required />
+          </label>
+          <label>Password
+            <input type="password" name="password" placeholder="Minimum 6 characters" required />
+          </label>
+          <button type="submit" class="primary-btn">Create Account</button>
+        </form>
+
+        <p id="auth-message" class="message"></p>
+      </div>
+    </section>
+
+    <section id="app-view" class="app-view hidden">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <p class="eyebrow">Workspace</p>
+          <h2>TaskFlow</h2>
+          <p id="welcome-text" class="muted"></p>
+        </div>
+
+        <button id="refresh-btn" class="secondary-btn">Refresh Data</button>
+
+        <div class="panel">
+          <div class="section-head">
+            <h3>Projects</h3>
+            <span id="project-count" class="pill">0</span>
+          </div>
+          <div id="project-list" class="project-list"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Create Project</h3>
+          <form id="project-form" class="stack-form">
+            <input type="text" name="name" placeholder="Project name" required />
+            <textarea name="description" placeholder="Short description"></textarea>
+            <input type="date" name="due_date" />
+            <button type="submit" class="primary-btn">Add Project</button>
+          </form>
+        </div>
+
+        <button id="logout-btn" class="ghost-btn">Logout</button>
+      </aside>
+
+      <main class="main-content">
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">Dashboard</p>
+            <h1>Overview</h1>
+          </div>
+          <p class="muted">Members can update their assigned task status. Admins can manage people and tasks.</p>
+        </section>
+
+        <section id="dashboard-cards" class="dashboard-grid">
+          <article class="stat-card"><span>Projects</span><strong id="stat-projects">0</strong></article>
+          <article class="stat-card"><span>Total Tasks</span><strong id="stat-total-tasks">0</strong></article>
+          <article class="stat-card"><span>In Progress</span><strong id="stat-progress">0</strong></article>
+          <article class="stat-card alert"><span>Overdue</span><strong id="stat-overdue">0</strong></article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel">
+            <div class="section-head">
+              <h3>My Tasks</h3>
+              <span class="muted">Assigned to you</span>
+            </div>
+            <div id="my-task-list" class="task-list compact"></div>
+          </article>
+
+          <article class="panel project-panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Project Details</p>
+                <h3 id="project-title">Select a project</h3>
+              </div>
+              <span id="project-role" class="pill neutral">No role</span>
+            </div>
+
+            <p id="project-description" class="muted">
+              Create a project from the sidebar to get started.
+            </p>
+
+            <div class="project-meta">
+              <span id="project-due" class="pill neutral">No due date</span>
+              <span id="project-task-summary" class="pill neutral">0 tasks</span>
+            </div>
+
+            <div class="split-grid">
+              <div class="panel subtle">
+                <div class="section-head">
+                  <h4>Team Members</h4>
+                  <span id="member-count" class="pill">0</span>
+                </div>
+                <div id="member-list" class="member-list"></div>
+              </div>
+
+              <div class="panel subtle">
+                <div class="section-head">
+                  <h4>Add Member</h4>
+                  <span class="muted">User must already have an account</span>
+                </div>
+                <form id="member-form" class="stack-form">
+                  <input type="email" name="email" placeholder="teammate@example.com" required />
+                  <select name="role">
+                    <option value="member">Member</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  <button type="submit" class="secondary-btn">Add to Project</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="split-grid">
+              <div class="panel subtle">
+                <div class="section-head">
+                  <h4>Create Task</h4>
+                  <span class="muted">Assign work to any project member</span>
+                </div>
+                <form id="task-form" class="stack-form">
+                  <input type="text" name="title" placeholder="Task title" required />
+                  <textarea name="description" placeholder="Task description"></textarea>
+                  <div class="inline-fields">
+                    <select name="priority">
+                      <option value="low">Low</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="high">High</option>
+                    </select>
+                    <input type="date" name="due_date" />
+                  </div>
+                  <select name="assignee_id" id="task-assignee">
+                    <option value="">Unassigned</option>
+                  </select>
+                  <button type="submit" class="primary-btn">Create Task</button>
+                </form>
+              </div>
+
+              <div class="panel subtle">
+                <div class="section-head">
+                  <h4>Task Filters</h4>
+                  <span class="muted">Project board</span>
+                </div>
+                <div class="inline-fields">
+                  <select id="task-filter-status">
+                    <option value="all">All statuses</option>
+                    <option value="todo">To Do</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="done">Done</option>
+                  </select>
+                  <button id="reload-project-btn" class="secondary-btn" type="button">Reload Project</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="project-task-list" class="task-list"></div>
+          </article>
+        </section>
+
+        <p id="app-message" class="message"></p>
+      </main>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
