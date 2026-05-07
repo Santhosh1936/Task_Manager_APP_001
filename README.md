@@ -142,7 +142,6 @@ SEED_DEMO_DATA_ON_STARTUP=true
 
 ```text
 APP_ENV=production
-PORT=8000
 SECRET_KEY=replace-with-a-long-random-secret
 DATABASE_URL=<Railway Postgres connection string>
 ACCESS_TOKEN_EXPIRE_MINUTES=1440
@@ -150,6 +149,8 @@ CORS_ALLOW_ORIGINS=https://your-app-domain.up.railway.app
 AUTO_CREATE_TABLES=true
 SEED_DEMO_DATA_ON_STARTUP=false
 ```
+
+Railway provides the runtime `PORT` automatically, so do not set it manually in the service variables.
 
 5. Optional: set `SEED_DEMO_DATA_ON_STARTUP=true` if you want live demo data after deploy.
 6. Railway can run the app using the included `railway.json`, `Procfile`, or `Dockerfile`.
