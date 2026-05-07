@@ -70,6 +70,8 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
+The app auto-loads `.env` on startup, so the values there are used by local runs and by container runs where the platform does not inject them directly.
+
 5. Run the app:
 
 ```bash
@@ -140,6 +142,7 @@ SEED_DEMO_DATA_ON_STARTUP=true
 
 ```text
 APP_ENV=production
+PORT=8000
 SECRET_KEY=replace-with-a-long-random-secret
 DATABASE_URL=<Railway Postgres connection string>
 ACCESS_TOKEN_EXPIRE_MINUTES=1440
@@ -150,11 +153,13 @@ SEED_DEMO_DATA_ON_STARTUP=false
 
 5. Optional: set `SEED_DEMO_DATA_ON_STARTUP=true` if you want live demo data after deploy.
 6. Railway can run the app using the included `railway.json`, `Procfile`, or `Dockerfile`.
-7. Deploy and open the generated Railway URL.
+7. The included `railway.json` explicitly points Railway health checks at `GET /health`, which verifies both the API and the database connection before traffic switches to a new deployment.
+8. Deploy and open the generated Railway URL.
 
 ## Production Notes
 
 - The app refuses to start in production if `SECRET_KEY` is left on the default placeholder.
+- If `CORS_ALLOW_ORIGINS` is not set in production, the static UI served from the same FastAPI app will still work, but cross-origin browser clients will be blocked until you add their exact origins.
 - `GET /health` checks both the API and database connection, which is useful for Railway health checks.
 - `CORS_ALLOW_ORIGINS` should be set to your live Railway URL in production.
 - SQLite is fine locally, but Railway PostgreSQL is recommended for deployment.
